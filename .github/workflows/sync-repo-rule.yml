@@ -1,0 +1,27 @@
+name: sync-repo-rule
+on:
+  push:
+    paths:
+      - '.github/workflows/sync-repo-rule.yml'
+permissions:
+  contents: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: fetch and commit
+        run: |
+          curl -sSL "https://aka.doubaocdn.com/s/e7dRiumfnt" -o /tmp/repo.json
+          python3 - <<'PY'
+import json
+src = open('/tmp/repo.json', encoding='utf-8').read()
+d = json.loads(src)
+print('fields', len(d), 'version', d.get('version'))
+open('rules/repo.json', 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, indent=2))
+PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add rules/repo.json
+          git commit -m "chore: 规则仓库 v2 修正（hiker://empty + 原地勾选 + 检查更新）" || echo nothing
+          git push
