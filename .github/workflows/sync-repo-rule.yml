@@ -1,8 +1,6 @@
 name: sync-repo-rule
 on:
   push:
-    paths:
-      - '.github/workflows/sync-repo-rule.yml'
 permissions:
   contents: write
 jobs:
