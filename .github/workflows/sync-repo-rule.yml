@@ -1,0 +1,40 @@
+name: sync-repo-rule
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/sync-repo-rule.yml'
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch and split
+        run: |
+          mkdir -p rules src
+          curl -fsSL --max-time 90 "https://aka.doubaocdn.com/s/OzA1SKkgun" -o rules/repo.json
+          wc -c rules/repo.json
+          cat > /tmp/split.js <<'EOF'
+          const fs = require('fs');
+          for (const id of ['jianpian','repo']) {
+            const r = JSON.parse(fs.readFileSync('rules/' + id + '.json','utf8'));
+            const pages = JSON.parse(r.pages || '[]');
+            for (const p of pages) {
+              fs.writeFileSync('src/' + id + '.' + p.path + '.js', String(p.rule).replace(/^js:\s*/,'') + '\n');
+            }
+            console.log('split', id, pages.length);
+          }
+          EOF
+          node /tmp/split.js
+          ls -l rules src
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "feat: 规则仓库 v2（上传/直连导入）" || echo nothing
+          git push
