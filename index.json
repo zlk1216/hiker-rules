@@ -25,17 +25,6 @@
       "path": "rules/repo.json",
       "src_dir": "src/",
       "updated": "2026-12-16"
-    },
-    {
-      "id": "r02e2a3b1a4",
-      "title": "探A",
-      "group": "影视",
-      "type": "tool",
-      "version": 1,
-      "desc": "App 内上传",
-      "path": "rules/r02e2a3b1a4.json",
-      "src_dir": "src/",
-      "updated": "2026-12-16"
     }
   ]
 }
