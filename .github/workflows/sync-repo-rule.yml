@@ -10,10 +10,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: fetch and commit
         run: |
-          curl -sSL "https://aka.doubaocdn.com/s/glhvz4lTVj" -o /tmp/repo.json
+          sleep 3
+          curl -sSL "https://aka.doubaocdn.com/s/ntM6FMzgI0" -o /tmp/repo.json
           node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/repo.json','utf8'));fs.writeFileSync('rules/repo.json',JSON.stringify(d,null,2));console.log('fields',Object.keys(d).length,'version',d.version)"
           git config user.name github-actions
           git config user.email actions@github.com
           git add rules/repo.json
-          git commit -m "chore: 规则仓库 v2（基址顺序：ghproxy.net 优先）" || echo nothing
+          git commit -m "chore: 规则仓库 v2（缓存绕过 + 6s 超时）" || echo nothing
+          git pull --rebase origin main || true
           git push
