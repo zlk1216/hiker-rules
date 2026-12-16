@@ -2,10 +2,6 @@ name: import-rule
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/import-rule.yml'
-      - 'rules/**.json'
 
 jobs:
   import:
@@ -14,43 +10,45 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch rules/repo.json
-        run: |
-          git pull --rebase || true
-          mkdir -p rules
-          CODE=$(curl -L -s -o /tmp/repo.json -w '%{http_code}' --max-time 60 "https://aka.doubaocdn.com/s/DZD0JMsse7" || true)
-          echo "http=$CODE size=$(wc -c < /tmp/repo.json || echo 0)"
-          if [ "$CODE" = "200" ] && [ "$(wc -c < /tmp/repo.json)" -gt 1000 ]; then
-            cp /tmp/repo.json rules/repo.json
-          else
-            echo "cdn unreachable, skip"
-          fi
-      - name: Split rule json into editable sources
+      - name: Split all rules into editable sources
         run: |
           mkdir -p src
           cat > /tmp/split.js <<'EOF'
           const fs = require('fs');
-          const f = 'rules/jianpian.json';
-          const r = JSON.parse(fs.readFileSync(f, 'utf8'));
-          const pages = JSON.parse(r.pages);
-          for (const p of pages) {
-            const code = String(p.rule).replace(/^js:\s*/, '');
-            fs.writeFileSync('src/jianpian.' + p.path + '.js', code + '\n');
+          const path = require('path');
+          const files = fs.readdirSync('rules').filter((f) => f.endsWith('.json'));
+          for (const f of files) {
+            const id = path.basename(f, '.json');
+            let r;
+            try {
+              r = JSON.parse(fs.readFileSync('rules/' + f, 'utf8'));
+            } catch (e) {
+              console.log('skip', f, e.message);
+              continue;
+            }
+            let pages = [];
+            try {
+              pages = JSON.parse(r.pages || '[]');
+            } catch (e) {
+              pages = [];
+            }
+            for (const p of pages) {
+              const code = String(p.rule).replace(/^js:\s*/, '');
+              fs.writeFileSync('src/' + id + '.' + p.path + '.js', code + '\n');
+            }
+            const meta = {};
+            for (const k of Object.keys(r)) if (k !== 'pages') meta[k] = r[k];
+            meta.pages = pages.map((p) => ({ name: p.name, path: p.path, col_type: p.col_type }));
+            fs.writeFileSync('src/' + id + '.meta.json', JSON.stringify(meta, null, 2) + '\n');
+            console.log('ok', f, pages.length);
           }
-          const meta = {};
-          for (const k of Object.keys(r)) {
-            if (k !== 'pages') meta[k] = r[k];
-          }
-          meta.pages = pages.map((p) => ({ name: p.name, path: p.path, col_type: p.col_type }));
-          fs.writeFileSync('src/jianpian.meta.json', JSON.stringify(meta, null, 2) + '\n');
-          console.log('split ok', pages.length);
           EOF
           node /tmp/split.js
-          ls -l src rules
+          ls -l src
       - name: Commit
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "chore: 同步规则 JSON 与源码" || echo nothing
+          git commit -m "chore: 拆分全部规则源码" || echo nothing
           git push
