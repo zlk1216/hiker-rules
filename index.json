@@ -1,0 +1,17 @@
+{
+  "name": "zlk1216 的海阔规则仓库",
+  "desc": "自用规则货架：规则 JSON 放 rules/，清单在 index.json，配套「规则仓库」小程序在线读取",
+  "updated": "2026-12-16",
+  "rules": [
+    {
+      "id": "jianpian",
+      "title": "荐片影视",
+      "group": "AI生成",
+      "type": "video",
+      "version": 1,
+      "desc": "荐片影视：首页/分类/排序/分页 · 搜索 · 详情线路选集 · 播放",
+      "path": "rules/jianpian.json",
+      "updated": "2026-12-16"
+    }
+  ]
+}
