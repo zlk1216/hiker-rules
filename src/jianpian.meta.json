@@ -1,0 +1,32 @@
+{
+  "title": "荐片影视",
+  "author": "豆包",
+  "group": "AI生成",
+  "icon": "#ff6354ef",
+  "type": "video",
+  "version": 1,
+  "url": "https://www.jianpian.tv/",
+  "ua": "mobile",
+  "col_type": "movie_3",
+  "class_name": "电影&剧集&动漫&综艺&纪录片",
+  "class_url": "movie&series&anime&variety&documentary",
+  "find_rule": "js:\n$.require('jp').home();",
+  "search_url": "hiker://empty?kw=**",
+  "searchFind": "js:\n$.require('jp').search();",
+  "detail_col_type": "text_3",
+  "detail_find_rule": "js:\n$.require('jp').detail();",
+  "sdetail_col_type": "text_3",
+  "sdetail_find_rule": "js:\n$.require('jp').detail();",
+  "pages": [
+    {
+      "name": "引擎",
+      "path": "jp",
+      "col_type": "movie_3"
+    },
+    {
+      "name": "播放页",
+      "path": "play",
+      "col_type": "text_2"
+    }
+  ]
+}
