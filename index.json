@@ -20,8 +20,8 @@
       "title": "规则仓库",
       "group": "工具",
       "type": "tool",
-      "version": 2,
-      "desc": "点条目直连导入；读 App 内全部规则勾选后一键上传到本仓（需一次性填 GitHub Token）；检查更新原地刷新",
+      "version": 4,
+      "desc": "仓库/管理两大板块：仓库里点条目直接导入；管理里填 GitHub Token 后可删除仓库规则、勾选上传本机规则",
       "path": "rules/repo.json",
       "src_dir": "src/",
       "updated": "2026-12-16"
