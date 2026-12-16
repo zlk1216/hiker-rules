@@ -154,6 +154,32 @@ var R = {
     return m;
   },
 
+  // 清单优先走 GitHub API（实时），加速节点只当兜底
+  apiIndex: function (tk) {
+    var h = tk ? this.AH(tk) : {
+      'Accept': 'application/vnd.github+json',
+      'User-Agent': 'hiker-rules-miniapp',
+      'Accept-Encoding': 'identity'
+    };
+    try {
+      var v = this.J(fetch(this.API + 'index.json?ref=' + this.BRANCH, { headers: h, timeout: 9000 }));
+      if (v && v.content) {
+        var idx = JSON.parse(base64Decode(String(v.content).replace(/\s/g, '')));
+        if (idx && idx.rules) return idx;
+      }
+    } catch (e) {}
+    return null;
+  },
+
+  loadIndex: function () {
+    var idx = this.apiIndex(this.token());
+    if (idx) return { idx: idx, base: this.bases()[0] };
+    var t = this.text('index.json');
+    var fallback = null;
+    if (t.text) { try { fallback = JSON.parse(t.text); } catch (e) { fallback = null; } }
+    return { idx: fallback, base: t.base || this.bases()[0] };
+  },
+
   // 两个板块的切换条
   tabs: function (active) {
     var r = active === 'repo';
@@ -177,10 +203,9 @@ var R = {
 
   home: function () {
     var d = this.tabs('repo');
-    var res = this.text('index.json');
-    var idx = null;
-    if (res.text) { try { idx = JSON.parse(res.text); } catch (e) { idx = null; } }
-    var base = res.base || this.BASES[0];
+    var li = this.loadIndex();
+    var idx = li.idx;
+    var base = li.base;
 
     if (!idx) {
       d.push({
@@ -235,16 +260,34 @@ var R = {
         desc: (g ? g + ' · ' : '') + (brief || '点一下直接导入到海阔'),
         url: $('').lazyRule(function (o) {
           var s = '';
-          try {
-            s = String(fetch(o.b + o.p, {
-              headers: {
-                'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36',
-                'Accept': 'text/plain,application/json,*/*',
-                'Accept-Encoding': 'identity'
-              },
-              timeout: 10000
-            }) || '');
-          } catch (e) { s = ''; }
+          // 有 Token 时走 API 拿最新文件，没 Token 走加速节点
+          if (o.k) {
+            try {
+              var v = JSON.parse(String(fetch('https://api.github.com/repos/zlk1216/hiker-rules/contents/' + o.p + '?ref=main', {
+                headers: {
+                  'Authorization': 'token ' + o.k,
+                  'Accept': 'application/vnd.github+json',
+                  'User-Agent': 'hiker-rules-miniapp',
+                  'Accept-Encoding': 'identity'
+                },
+                timeout: 10000
+              }) || ''));
+              if (v && typeof v.body === 'string') { try { v = JSON.parse(v.body); } catch (e0) {} }
+              if (v && v.content) s = base64Decode(String(v.content).replace(/\s/g, ''));
+            } catch (e1) { s = ''; }
+          }
+          if (!s) {
+            try {
+              s = String(fetch(o.b + o.p, {
+                headers: {
+                  'User-Agent': 'Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/124.0.0.0 Mobile Safari/537.36',
+                  'Accept': 'text/plain,application/json,*/*',
+                  'Accept-Encoding': 'identity'
+                },
+                timeout: 10000
+              }) || '');
+            } catch (e) { s = ''; }
+          }
           s = String(s).replace(/^\uFEFF/, '').replace(/^\s+/, '');
           if (!s || s.charAt(0) === '<') {
             toast('规则文件没取到，稍后重试');
@@ -256,7 +299,7 @@ var R = {
           }
           var kl = '海阔视界规则分享，当前分享的是：小程序￥home_rule_v2￥base64://@' + o.t + '@' + base64Encode(s);
           return 'rule://' + base64Encode(kl);
-        }, { b: base, p: p, t: t }),
+        }, { b: base, p: p, t: t, k: this.token() }),
         col_type: 'text_1',
         extra: { id: 'rp_' + String(it.id || t) }
       });
@@ -302,9 +345,8 @@ var R = {
       extra: { backgroundColor: C.BRAND }
     });
 
-    var res = this.text('index.json');
-    var idx = null;
-    if (res.text) { try { idx = JSON.parse(res.text); } catch (e) { idx = null; } }
+    var res = this.loadIndex();
+    var idx = res.idx;
     var rules = (idx && idx.rules) ? idx.rules : [];
     rules.sort(function (a, b) {
       var x = String((b || {}).updated || '').localeCompare(String((a || {}).updated || ''));
