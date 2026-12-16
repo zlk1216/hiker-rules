@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/import-rule.yml'
+      - 'rules/**.json'
 
 jobs:
   import:
@@ -13,18 +14,33 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Download files
+      - name: Split rule json into editable sources
         run: |
-          mkdir -p rules src
-          curl -fsSL "https://aka.doubaocdn.com/s/ooGagnDC5p" -o rules/jianpian.json
-          curl -fsSL "https://aka.doubaocdn.com/s/DZD0JMsse7" -o rules/repo.json
-          curl -fsSL "https://aka.doubaocdn.com/s/G2JqH7FktX" -o src/jianpian.rule.js
-          curl -fsSL "https://aka.doubaocdn.com/s/5mpHSHojJo" -o src/repo.rule.js
-          ls -l rules src
+          git pull --rebase || true
+          mkdir -p src
+          cat > /tmp/split.js <<'EOF'
+          const fs = require('fs');
+          const f = 'rules/jianpian.json';
+          const r = JSON.parse(fs.readFileSync(f, 'utf8'));
+          const pages = JSON.parse(r.pages);
+          for (const p of pages) {
+            const code = String(p.rule).replace(/^js:\s*/, '');
+            fs.writeFileSync('src/jianpian.' + p.path + '.js', code + '\n');
+          }
+          const meta = {};
+          for (const k of Object.keys(r)) {
+            if (k !== 'pages') meta[k] = r[k];
+          }
+          meta.pages = pages.map((p) => ({ name: p.name, path: p.path, col_type: p.col_type }));
+          fs.writeFileSync('src/jianpian.meta.json', JSON.stringify(meta, null, 2) + '\n');
+          console.log('split ok', pages.length);
+          EOF
+          node /tmp/split.js
+          ls -l src
       - name: Commit
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "chore: 导入规则 JSON 与源码" || echo nothing
+          git commit -m "chore: 从规则 JSON 拆出可读源码" || echo nothing
           git push
