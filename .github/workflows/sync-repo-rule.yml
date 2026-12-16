@@ -13,13 +13,7 @@ jobs:
       - name: fetch and commit
         run: |
           curl -sSL "https://aka.doubaocdn.com/s/e7dRiumfnt" -o /tmp/repo.json
-          python3 - <<'PY'
-import json
-src = open('/tmp/repo.json', encoding='utf-8').read()
-d = json.loads(src)
-print('fields', len(d), 'version', d.get('version'))
-open('rules/repo.json', 'w', encoding='utf-8').write(json.dumps(d, ensure_ascii=False, indent=2))
-PY
+          node -e "const fs=require('fs');const d=JSON.parse(fs.readFileSync('/tmp/repo.json','utf8'));fs.writeFileSync('rules/repo.json',JSON.stringify(d,null,2));console.log('fields',Object.keys(d).length,'version',d.version)"
           git config user.name github-actions
           git config user.email actions@github.com
           git add rules/repo.json
