@@ -1,0 +1,28 @@
+{
+  "title": "规则仓库",
+  "author": "zlk1216",
+  "group": "工具",
+  "icon": "#ff5a8ee0",
+  "type": "tool",
+  "version": 1,
+  "url": "https://github.com/zlk1216/hiker-rules",
+  "ua": "mobile",
+  "col_type": "text_2",
+  "find_rule": "js:\n$.require('repo').home();",
+  "detail_col_type": "text_2",
+  "detail_find_rule": "js:\n$.require('repo').info();",
+  "sdetail_col_type": "text_2",
+  "sdetail_find_rule": "js:\n$.require('repo').info();",
+  "pages": [
+    {
+      "name": "引擎",
+      "path": "repo",
+      "col_type": "text_2"
+    },
+    {
+      "name": "规则详情",
+      "path": "info",
+      "col_type": "text_2"
+    }
+  ]
+}
