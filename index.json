@@ -1,6 +1,6 @@
 {
   "name": "zlk1216 的海阔规则仓库",
-  "desc": "自用规则货架：规则 JSON 放 rules/，可读源码放 src/，清单在 index.json，配套「规则仓库」小程序在线读取",
+  "desc": "自用规则货架：规则 JSON 放 rules/，可读源码放 src/，清单在 index.json；配「规则仓库」小程序，点条目直连导入，App 里的规则可一键上传",
   "base": "https://github.com/zlk1216/hiker-rules",
   "updated": "2026-12-16",
   "rules": [
@@ -20,8 +20,8 @@
       "title": "规则仓库",
       "group": "工具",
       "type": "tool",
-      "version": 1,
-      "desc": "读取本仓 index.json，一键把规则拼成导入口令",
+      "version": 2,
+      "desc": "点条目直连导入；读 App 内全部规则勾选后一键上传到本仓（需一次性填 GitHub Token）",
       "path": "rules/repo.json",
       "src_dir": "src/",
       "updated": "2026-12-16"
