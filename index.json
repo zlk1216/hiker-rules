@@ -1,6 +1,6 @@
 {
   "name": "zlk1216 的海阔规则仓库",
-  "desc": "自用规则货架：规则 JSON 放 rules/，清单在 index.json，配套「规则仓库」小程序在线读取",
+  "desc": "自用规则货架：规则 JSON 放 rules/，源码放 src/，清单在 index.json，配套「规则仓库」小程序在线读取",
   "updated": "2026-12-16",
   "rules": [
     {
@@ -11,6 +11,18 @@
       "version": 1,
       "desc": "荐片影视：首页/分类/排序/分页 · 搜索 · 详情线路选集 · 播放",
       "path": "rules/jianpian.json",
+      "src": "src/jianpian.rule.js",
+      "updated": "2026-12-16"
+    },
+    {
+      "id": "repo",
+      "title": "规则仓库",
+      "group": "工具",
+      "type": "tool",
+      "version": 1,
+      "desc": "读取本仓库 index.json，一键把规则拼成导入口令",
+      "path": "rules/repo.json",
+      "src": "src/repo.rule.js",
       "updated": "2026-12-16"
     }
   ]
