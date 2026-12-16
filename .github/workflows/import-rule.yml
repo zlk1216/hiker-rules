@@ -2,6 +2,9 @@ name: import-rule
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/import-rule.yml'
 
 jobs:
   import:
