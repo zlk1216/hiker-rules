@@ -2,7 +2,7 @@
   "name": "zlk1216 的海阔规则仓库",
   "desc": "自用规则货架：规则 JSON 放 rules/，可读源码放 src/，清单在 index.json；配「规则仓库」小程序，点条目直连导入，App 里的规则可勾选一键上传",
   "base": "https://github.com/zlk1216/hiker-rules",
-  "updated": "2026-12-16",
+  "updated": "2026-12-21",
   "rules": [
     {
       "id": "jianpian",
@@ -25,6 +25,281 @@
       "path": "rules/repo.json",
       "src_dir": "src/",
       "updated": "2026-12-16"
+    },
+    {
+      "id": "ab410a966a",
+      "title": "α",
+      "group": "工具",
+      "type": "other",
+      "version": 2023111301,
+      "desc": "App 内上传",
+      "path": "rules/ab410a966a.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "aptv",
+      "title": "aptv",
+      "group": "#️⃣②影视",
+      "type": "video",
+      "version": 11,
+      "desc": "App 内上传",
+      "path": "rules/aptv.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "b605ec1bb7",
+      "title": "✨无限流量节点✨",
+      "group": "工具",
+      "type": "tool",
+      "version": 20250704,
+      "desc": "App 内上传",
+      "path": "rules/b605ec1bb7.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "e1ae2e7163",
+      "title": "一键写源·万能影视",
+      "group": "AI生成",
+      "type": "video",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/e1ae2e7163.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "f1775269ab",
+      "title": "程序仓库",
+      "group": "工具",
+      "type": "tool",
+      "version": 2,
+      "desc": "App 内上传",
+      "path": "rules/f1775269ab.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "f93fd2be86",
+      "title": "DR模板",
+      "group": "工具",
+      "type": "tool",
+      "version": 18,
+      "desc": "App 内上传",
+      "path": "rules/f93fd2be86.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "f9bd77b274",
+      "title": "视频-1",
+      "group": "①影视",
+      "type": "other",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/f9bd77b274.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "faa1c75ec7",
+      "title": "视频-4",
+      "group": "①影视",
+      "type": "other",
+      "version": 20240210,
+      "desc": "App 内上传",
+      "path": "rules/faa1c75ec7.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "githubapp",
+      "title": "GithubApp",
+      "group": "工具",
+      "type": "video",
+      "version": 20240712,
+      "desc": "App 内上传",
+      "path": "rules/githubapp.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "hikershare",
+      "title": "HikerShare",
+      "group": "①推荐",
+      "type": "tool",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/hikershare.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "livejson",
+      "title": "live转json",
+      "group": "工具",
+      "type": "tool",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/livejson.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "pro",
+      "title": "道长仓库Pro",
+      "group": "工具",
+      "type": "tool",
+      "version": 165,
+      "desc": "App 内上传",
+      "path": "rules/pro.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r0162021a09",
+      "title": "dm盒子",
+      "group": "工具",
+      "type": "tool",
+      "version": 20250802,
+      "desc": "App 内上传",
+      "path": "rules/r0162021a09.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r131k",
+      "title": "美图131.K",
+      "group": "3️⃣美图💯",
+      "type": "other",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/r131k.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r18ca2ec8f4",
+      "title": "视频-3",
+      "group": "①影视",
+      "type": "other",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/r18ca2ec8f4.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r211ad187e8",
+      "title": "网页转小程序",
+      "group": "工具",
+      "type": "tool",
+      "version": 10,
+      "desc": "App 内上传",
+      "path": "rules/r211ad187e8.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r2750fd3146",
+      "title": "模板·Q",
+      "group": "工具",
+      "type": "tool",
+      "version": 25090300,
+      "desc": "App 内上传",
+      "path": "rules/r2750fd3146.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r3627a94a1e",
+      "title": "规则仓库",
+      "group": "工具",
+      "type": "tool",
+      "version": 4,
+      "desc": "App 内上传",
+      "path": "rules/r3627a94a1e.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r42ab3590e3",
+      "title": "加解密工具",
+      "group": "工具",
+      "type": "other",
+      "version": 26,
+      "desc": "App 内上传",
+      "path": "rules/r42ab3590e3.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r4470cb6192",
+      "title": "吾爱破解",
+      "group": "工具",
+      "type": "news",
+      "version": 2,
+      "desc": "App 内上传",
+      "path": "rules/r4470cb6192.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r49fa977707",
+      "title": "荐片影视",
+      "group": "AI生成",
+      "type": "video",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/r49fa977707.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r4d62c08834",
+      "title": "我的主页",
+      "group": "①推荐",
+      "type": "other",
+      "version": 56,
+      "desc": "App 内上传",
+      "path": "rules/r4d62c08834.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r546833dc6b",
+      "title": "视频-2",
+      "group": "①影视",
+      "type": "other",
+      "version": 20240115,
+      "desc": "App 内上传",
+      "path": "rules/r546833dc6b.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r5bf26a324c",
+      "title": "替换违禁词导入",
+      "group": "工具",
+      "type": "tool",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/r5bf26a324c.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
+    },
+    {
+      "id": "r5c78680ae7",
+      "title": "轻合集生成器",
+      "group": "工具",
+      "type": "other",
+      "version": 10,
+      "desc": "App 内上传",
+      "path": "rules/r5c78680ae7.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
     }
   ]
 }
