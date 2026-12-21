@@ -14,7 +14,7 @@ const META = {
   author: 'zlk1216',
   group: '工具',
   type: 'tool',
-  version: 4,
+  version: 5,
   ua: 'mobile',
   col_type: 'text_1',
   icon: '#ff5a8ee0',
@@ -344,6 +344,11 @@ var R = {
       url: 'hiker://page/upload#noHistory#',
       extra: { backgroundColor: C.BRAND }
     });
+    d.push({
+      title: '🧰 修复仓库清单',
+      col_type: 'flex_button',
+      url: 'hiker://empty#noLoading#@rule=js:$.require("repo").repair()'
+    });
 
     var res = this.loadIndex();
     var idx = res.idx;
@@ -550,7 +555,7 @@ var R = {
     d.push({
       col_type: 'rich_text',
       title: '<font color=#5A8EE0>▍</font><b>上传本机规则</b><br>'
-        + '<font color=#8A8F99>本机 ' + arr.length + ' 条 · 已选 ' + sel.length + ' 条 · 勾选后点底部上传</font>',
+        + '<font color=#8A8F99>本机 ' + arr.length + ' 条 · 已选 ' + sel.length + ' 条 · 每批传 3 条，传完点「继续」接着传</font>',
       extra: { textSize: 15, lineSpacing: 5, lineVisible: false }
     });
 
@@ -657,9 +662,10 @@ var R = {
     return out;
   },
 
-  putRule: function (tk, rule) {
-    var id = this.slug(rule.title);
-    var file = 'rules/' + id + '.json';
+  // keep：仓库清单里已有的同名条目，有就复用它的 id/path，避免同名规则反复生成新文件
+  putRule: function (tk, rule, keep) {
+    var id = (keep && keep.id) ? String(keep.id) : this.slug(rule.title);
+    var file = (keep && keep.path) ? String(keep.path) : ('rules/' + id + '.json');
     var sha = '';
     try {
       var g = String(fetch(this.API + file + '?ref=' + this.BRANCH, { headers: this.AH(tk), timeout: 15000 }) || '');
@@ -688,18 +694,35 @@ var R = {
     return { err: (rj && rj.message) ? String(rj.message) : ('HTTP 异常 ' + res.slice(0, 80)), id: id, path: file };
   },
 
-  putIndex: function (tk, entries) {
-    var g = '';
+  // 取 index.json 的 sha + 原文，给 putIndex 省掉一次 GET
+  indexRaw: function (tk) {
     try {
-      g = String(fetch(this.API + 'index.json?ref=' + this.BRANCH, { headers: this.AH(tk), timeout: 15000 }) || '');
-    } catch (e) {
-      return 'index.json 读取失败:' + String((e && e.message) || e);
-    }
-    var gj = this.J(g);
-    if (!gj) return 'index.json 不是合法 JSON';
-    if (!gj || !gj.sha) return '没有 index.json 的写权限（检查 Token 权限）';
+      var v = this.J(fetch(this.API + 'index.json?ref=' + this.BRANCH, { headers: this.AH(tk), timeout: 15000 }));
+      if (v && v.sha) {
+        return { sha: v.sha, txt: base64Decode(String(v.content || '').replace(/\s/g, '')) };
+      }
+    } catch (e) {}
+    return null;
+  },
+
+  putIndex: function (tk, entries, pre) {
+    var gj = null;
     var txt = '';
-    try { txt = base64Decode(String(gj.content || '').replace(/\s/g, '')); } catch (e3) { return 'index.json 解码失败'; }
+    if (pre && pre.sha) {
+      gj = pre;
+      txt = String(pre.txt || '');
+    } else {
+      var g = '';
+      try {
+        g = String(fetch(this.API + 'index.json?ref=' + this.BRANCH, { headers: this.AH(tk), timeout: 15000 }) || '');
+      } catch (e) {
+        return 'index.json 读取失败:' + String((e && e.message) || e);
+      }
+      gj = this.J(g);
+      if (!gj) return 'index.json 不是合法 JSON';
+      if (!gj.sha) return '没有 index.json 的写权限（检查 Token 权限）';
+      try { txt = base64Decode(String(gj.content || '').replace(/\s/g, '')); } catch (e3) { return 'index.json 解码失败'; }
+    }
     var idx = null;
     try { idx = JSON.parse(txt); } catch (e4) { return 'index.json 内容不是合法 JSON'; }
     if (!idx.rules) idx.rules = [];
@@ -750,17 +773,36 @@ var R = {
       return;
     }
 
+    // 一次只处理 BATCH 条：海阔的 JS 有执行时限，勾二三十条一口气跑会被半路掐断，
+    // 表现就是「文件传上去了，index.json 没写」，仓库里就看不到。
+    var BATCH = 3;
     var all = this.installed();
+    var batch = sel.slice(0, BATCH);
+    var rest = sel.slice(BATCH);
+
+    // 清单里已有同名条目就复用它的文件，避免同名规则越传越多份
+    var raw0 = this.indexRaw(tk);
+    var byTitle = {};
+    try {
+      var ix0 = raw0 ? JSON.parse(raw0.txt) : null;
+      if (ix0 && ix0.rules) {
+        for (var b = 0; b < ix0.rules.length; b++) {
+          var e0 = ix0.rules[b] || {};
+          if (e0.title) byTitle[String(e0.title)] = e0;
+        }
+      }
+    } catch (e1) {}
+
     var done = [];
     var fails = [];
-    for (var i = 0; i < sel.length; i++) {
+    for (var i = 0; i < batch.length; i++) {
       var raw = null;
       for (var j = 0; j < all.length; j++) {
-        if (String(all[j].title) === sel[i]) { raw = all[j]; break; }
+        if (String(all[j].title) === batch[i]) { raw = all[j]; break; }
       }
-      if (!raw) { fails.push(sel[i] + '：本机没找到'); continue; }
+      if (!raw) { fails.push(batch[i] + '：本机没找到'); continue; }
       var clean = this.clean(raw);
-      var r = this.putRule(tk, clean);
+      var r = this.putRule(tk, clean, byTitle[String(clean.title)]);
       if (!r.err) {
         done.push({ id: r.id, title: clean.title, group: String(clean.group || 'App上传'), type: String(clean.type || 'video'), version: clean.version, path: r.path });
       } else {
@@ -782,10 +824,10 @@ var R = {
           version: done[n].version, desc: 'App 内上传', path: done[n].path, src_dir: 'src/', updated: today
         });
       }
-      idxErr = this.putIndex(tk, entries);
+      idxErr = this.putIndex(tk, entries, raw0);
     }
 
-    try { setItem('up_sel', '[]'); } catch (e7) {}
+    try { setItem('up_sel', JSON.stringify(rest)); } catch (e7) {}
 
     var okColor = done.length ? C.OK : C.ACC;
     d.push({
@@ -793,14 +835,15 @@ var R = {
       title: '<font color=' + okColor + '>▍</font><b>上传结果</b><br>'
         + '<font color=' + okColor + '><b>成功 ' + done.length + ' 条</b></font>'
         + (fails.length ? '  <font color=#FF5D50>失败 ' + fails.length + ' 条</font>' : '')
-        + '<br><font color=#8A8F99>' + (idxErr ? ('index.json 没同步：' + this.esc(idxErr)) : (done.length ? '清单已同步，回「仓库」刷新即可看到' : '没有条目写入')) + '</font>',
+        + (rest.length ? '  <font color=#5A8EE0>还剩 ' + rest.length + ' 条</font>' : '')
+        + '<br><font color=#8A8F99>' + (idxErr ? ('清单没写进去：' + this.esc(idxErr)) : (done.length ? '清单已同步，回「仓库」刷新即可看到' : '没有条目写入')) + '</font>',
       extra: { textSize: 15, lineSpacing: 5, lineVisible: false }
     });
 
     for (var d1 = 0; d1 < done.length; d1++) {
       d.push({
         title: HQ + '<font color=#2FB344>✔</font> <b>' + this.esc(done[d1].title) + '</b>',
-        desc: 'rules/' + done[d1].id + '.json',
+        desc: done[d1].path,
         col_type: 'text_1'
       });
     }
@@ -812,8 +855,156 @@ var R = {
     }
 
     d.push({ col_type: 'line' });
+    if (rest.length) {
+      d.push({
+        title: '▶ 继续传剩下的 ' + rest.length + ' 条',
+        col_type: 'flex_button',
+        url: 'hiker://empty#noLoading#@rule=js:$.require("repo").doUpload()',
+        extra: { backgroundColor: C.ACC }
+      });
+    }
     d.push({ title: '→ 回仓库看', col_type: 'flex_button', url: 'hiker://page/main#noHistory#', extra: { backgroundColor: C.BRAND } });
-    d.push({ title: '← 继续上传', col_type: 'flex_button', url: 'hiker://page/upload#noHistory#' });
+    d.push({ title: '← 回上传页改选', col_type: 'flex_button', url: 'hiker://page/upload#noHistory#' });
+    setResult(d);
+  },
+
+  // 修复清单：把 rules/ 目录里存在、但 index.json 没登记的文件补进去
+  repair: function () {
+    var d = [];
+    var tk = this.token();
+    if (!tk) {
+      d.push({
+        col_type: 'rich_text',
+        title: '<font color=#FF5D50>▍</font><b>需要 Token</b><br><font color=#8A8F99>先回「管理」把 Token 填上</font>',
+        extra: { textSize: 15, lineSpacing: 5, lineVisible: false }
+      });
+      d.push({ title: '← 回管理', col_type: 'flex_button', url: 'hiker://page/admin#noHistory#', extra: { backgroundColor: C.BRAND } });
+      setResult(d);
+      return;
+    }
+
+    var idxRaw = this.indexRaw(tk);
+    if (!idxRaw) {
+      d.push({
+        col_type: 'rich_text',
+        title: '<font color=#FF5D50>▍</font><b>读不到仓库清单</b><br><font color=#8A8F99>网络或 Token 有问题，稍后重试</font>',
+        extra: { textSize: 15, lineSpacing: 5, lineVisible: false }
+      });
+      d.push({ title: '← 回管理', col_type: 'flex_button', url: 'hiker://page/admin#noHistory#', extra: { backgroundColor: C.BRAND } });
+      setResult(d);
+      return;
+    }
+
+    var todo = [];
+    try { todo = JSON.parse(String(getItem('repair_todo', '[]') || '[]')); } catch (e) { todo = []; }
+
+    if (!todo.length) {
+      // 第一趟：列目录 + 读清单，算出待补的文件
+      var files = this.J(fetch(this.API + 'rules?ref=' + this.BRANCH, { headers: this.AH(tk), timeout: 20000 }));
+      if (!files || !files.length) {
+        d.push({
+          col_type: 'rich_text',
+          title: '<font color=#FF5D50>▍</font><b>没读到 rules/ 目录</b><br><font color=#8A8F99>网络或 Token 有问题，稍后重试</font>',
+          extra: { textSize: 15, lineSpacing: 5, lineVisible: false }
+        });
+        d.push({ title: '← 回管理', col_type: 'flex_button', url: 'hiker://page/admin#noHistory#' });
+        setResult(d);
+        return;
+      }
+      var idxR = null;
+      try { idxR = JSON.parse(idxRaw.txt); } catch (e0) { idxR = null; }
+      if (!idxR) { idxR = { rules: [] }; }
+      var known = {};
+      for (var k = 0; k < (idxR.rules || []).length; k++) {
+        known[String((idxR.rules[k] || {}).path || '')] = 1;
+      }
+      for (var f = 0; f < files.length; f++) {
+        var fn = String((files[f] || {}).name || '');
+        if (!fn || fn.slice(-5) !== '.json') continue;
+        if (!known['rules/' + fn]) todo.push(fn);
+      }
+      if (!todo.length) {
+        d.push({
+          col_type: 'rich_text',
+          title: '<font color=#2FB344>▍</font><b>清单是齐的</b><br><font color=#8A8F99>rules/ 里每个文件都在清单里登记过了</font>',
+          extra: { textSize: 15, lineSpacing: 5, lineVisible: false }
+        });
+        d.push({ title: '← 回管理', col_type: 'flex_button', url: 'hiker://page/admin#noHistory#', extra: { backgroundColor: C.BRAND } });
+        setResult(d);
+        return;
+      }
+      try { setItem('repair_todo', JSON.stringify(todo)); } catch (e2) {}
+    }
+
+    var BATCH = 4;
+    var batch = todo.slice(0, BATCH);
+    var rest = todo.slice(BATCH);
+    var entries = [];
+    var bad = [];
+    var today = this.today();
+    for (var i = 0; i < batch.length; i++) {
+      var name = batch[i];
+      var path = 'rules/' + name;
+      var raw = this.J(fetch(this.API + path + '?ref=' + this.BRANCH, { headers: this.AH(tk), timeout: 20000 }));
+      if (!raw || !raw.content) { bad.push(name + '：读不到'); continue; }
+      var txt = '';
+      try { txt = base64Decode(String(raw.content).replace(/\s/g, '')); } catch (e3) { txt = ''; }
+      var rule = null;
+      try { rule = JSON.parse(txt); } catch (e4) { rule = null; }
+      if (!rule) { bad.push(name + '：不是合法规则 JSON'); continue; }
+      var id = name.replace(/\.json$/, '');
+      entries.push({
+        id: id,
+        title: String(rule.title || id),
+        group: String(rule.group || 'App上传'),
+        type: String(rule.type || 'video'),
+        version: Number(rule.version) || 1,
+        desc: String(rule.desc || 'App 内上传'),
+        path: path,
+        src_dir: 'src/',
+        updated: today
+      });
+    }
+
+    var idxErr = entries.length ? this.putIndex(tk, entries, idxRaw) : '';
+    try { setItem('repair_todo', JSON.stringify(rest)); } catch (e5) {}
+
+    var color = entries.length ? C.OK : C.ACC;
+    d.push({
+      col_type: 'rich_text',
+      title: '<font color=' + color + '>▍</font><b>修复清单</b><br>'
+        + '<font color=' + color + '>补登记 ' + entries.length + ' 条</font>'
+        + (bad.length ? '  <font color=#FF5D50>跳过 ' + bad.length + ' 条</font>' : '')
+        + (rest.length ? '  <font color=#5A8EE0>还剩 ' + rest.length + ' 个文件</font>' : '  <font color=#8A8F99>全部处理完</font>')
+        + (idxErr ? ('<br><font color=#FF5D50>清单没写进去：' + this.esc(idxErr) + '</font>') : ''),
+      extra: { textSize: 15, lineSpacing: 5, lineVisible: false }
+    });
+
+    for (var d1 = 0; d1 < entries.length; d1++) {
+      d.push({
+        title: HQ + '<font color=#2FB344>＋</font> <b>' + this.esc(entries[d1].title) + '</b>',
+        desc: entries[d1].path,
+        col_type: 'text_1'
+      });
+    }
+    for (var d2 = 0; d2 < bad.length; d2++) {
+      d.push({
+        title: HQ + '<font color=#FF5D50>✘</font> ' + this.esc(bad[d2]),
+        col_type: 'text_1'
+      });
+    }
+
+    d.push({ col_type: 'line' });
+    if (rest.length) {
+      d.push({
+        title: '▶ 继续修复（剩 ' + rest.length + ' 个）',
+        col_type: 'flex_button',
+        url: 'hiker://empty#noLoading#@rule=js:$.require("repo").repair()',
+        extra: { backgroundColor: C.ACC }
+      });
+    }
+    d.push({ title: '→ 回仓库看', col_type: 'flex_button', url: 'hiker://page/main#noHistory#', extra: { backgroundColor: C.BRAND } });
+    d.push({ title: '← 回管理', col_type: 'flex_button', url: 'hiker://page/admin#noHistory#' });
     setResult(d);
   }
 };
