@@ -278,17 +278,6 @@
       "path": "rules/r5c78680ae7.json",
       "src_dir": "src/",
       "updated": "2026-12-21"
-    },
-    {
-      "id": "zzsim",
-      "title": "ZZ模拟规则",
-      "group": "测试",
-      "type": "tool",
-      "version": 7,
-      "desc": "App 内上传",
-      "path": "rules/zzsim.json",
-      "src_dir": "src/",
-      "updated": "2026-12-21"
     }
   ]
 }
