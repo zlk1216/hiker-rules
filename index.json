@@ -25,6 +25,16 @@
       "path": "rules/repo.json",
       "src_dir": "src/",
       "updated": "2026-12-16"
+    },
+    {
+      "id": "zztest",
+      "title": "临时测试",
+      "group": "测试",
+      "type": "tool",
+      "version": 1,
+      "desc": "t",
+      "path": "rules/zztest.json",
+      "updated": "2026-12-21"
     }
   ]
 }
