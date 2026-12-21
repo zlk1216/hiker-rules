@@ -278,6 +278,17 @@
       "path": "rules/r5c78680ae7.json",
       "src_dir": "src/",
       "updated": "2026-12-21"
+    },
+    {
+      "id": "r52bcbccb54",
+      "title": "ZZ上传测试",
+      "group": "影视",
+      "type": "tool",
+      "version": 1,
+      "desc": "App 内上传",
+      "path": "rules/r52bcbccb54.json",
+      "src_dir": "src/",
+      "updated": "2026-12-21"
     }
   ]
 }
