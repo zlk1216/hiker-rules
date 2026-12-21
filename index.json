@@ -20,11 +20,11 @@
       "title": "规则仓库",
       "group": "工具",
       "type": "tool",
-      "version": 4,
-      "desc": "仓库/管理两大板块：仓库里点条目直接导入；管理里填 GitHub Token 后可删除仓库规则、勾选上传本机规则",
+      "version": 5,
+      "desc": "v5：上传改分批（每批 3 条），勾多少条都不会丢清单",
       "path": "rules/repo.json",
       "src_dir": "src/",
-      "updated": "2026-12-16"
+      "updated": "2026-12-21"
     },
     {
       "id": "ab410a966a",
@@ -214,17 +214,6 @@
       "updated": "2026-12-21"
     },
     {
-      "id": "r3627a94a1e",
-      "title": "规则仓库",
-      "group": "工具",
-      "type": "tool",
-      "version": 4,
-      "desc": "App 内上传",
-      "path": "rules/r3627a94a1e.json",
-      "src_dir": "src/",
-      "updated": "2026-12-21"
-    },
-    {
       "id": "r42ab3590e3",
       "title": "加解密工具",
       "group": "工具",
@@ -243,17 +232,6 @@
       "version": 2,
       "desc": "App 内上传",
       "path": "rules/r4470cb6192.json",
-      "src_dir": "src/",
-      "updated": "2026-12-21"
-    },
-    {
-      "id": "r49fa977707",
-      "title": "荐片影视",
-      "group": "AI生成",
-      "type": "video",
-      "version": 1,
-      "desc": "App 内上传",
-      "path": "rules/r49fa977707.json",
       "src_dir": "src/",
       "updated": "2026-12-21"
     },
